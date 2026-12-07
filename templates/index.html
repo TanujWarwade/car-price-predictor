@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Price Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='4') }}" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <main class="page">
+    <div class="card">
+      <div class="header">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>
+        <h1>Car Price Predictor</h1>
+        <p>Instant resale value estimate</p>
+      </div>
+
+      <form id="predict-form" method="POST" action="/" novalidate>
+        <div class="field">
+          <label for="company-select">Brand</label>
+          <select id="company-select" name="company" required>
+            {% for c in companies %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="model-select">Model</label>
+          <select id="model-select" name="name" required></select>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="year-select">Year</label>
+            <select id="year-select" name="year" required>
+              {% for y in range(year_max, year_min - 1, -1) %}
+              <option value="{{ y }}" {% if y == 2015 %}selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="kms-input">Kilometers</label>
+            <input
+              type="number"
+              id="kms-input"
+              name="kms_driven"
+              min="0"
+              max="1000000"
+              value="35000"
+              placeholder="35000"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fuel</label>
+          <div class="fuel-pills" id="fuel-pills" role="radiogroup" aria-label="Fuel Type">
+            {% for f in fuel_types %}
+            <button
+              type="button"
+              class="fuel-pill {% if f == 'Petrol' %}active{% endif %}"
+              data-fuel="{{ f }}"
+              aria-pressed="{{ 'true' if f == 'Petrol' else 'false' }}"
+            >{{ f }}</button>
+            {% endfor %}
+          </div>
+          <input type="hidden" id="fuel-input" name="fuel_type" value="Petrol" />
+        </div>
+
+        <div id="form-error" class="error hidden" role="alert"></div>
+
+        <button type="submit" class="btn" id="predict-btn">
+          <span>Predict Price</span>
+        </button>
+      </form>
+
+      <div id="result-box" class="result {% if not predicted_price %}hidden{% endif %}">
+        <span class="result-label">Estimated Value</span>
+        <div class="result-price" id="result-price">{{ formatted_price or '₹0' }}</div>
+        <div class="result-sub" id="result-sub">{{ formatted_lakh or '' }}</div>
+      </div>
+    </div>
+  </main>
+
+  <script id="initial-data" type="application/json">
+    {{ { "company_models": company_models } | tojson }}
+  </script>
+  <script src="{{ url_for('static', filename='app.js', v='4') }}"></script>
+</body>
+</html>
